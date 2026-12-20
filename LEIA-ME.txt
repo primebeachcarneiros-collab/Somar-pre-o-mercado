@@ -1,0 +1,30 @@
+SOMA DO MERCADO - pacote para a Vercel
+=======================================
+
+O QUE TEM AQUI
+- public/index.html  -> o app (com o botao "Pesquisar local" no Caixa)
+- api/pedir.js       -> recebe o pedido do app e repassa ao Zapier
+- api/resultado.js   -> o Zapier entrega aqui o resultado
+- api/status.js      -> o app pergunta aqui se o resultado ja chegou
+
+PASSO A PASSO
+1) No Zapier: crie um Zap com gatilho "Webhooks by Zapier" > "Catch Hook".
+   Copie o endereco do Webhook. Use o texto do Zap que o Claude mandou na conversa.
+2) Na Vercel: "Add New > Project" e envie esta pasta inteira (arraste a pasta ou o zip descompactado).
+   Se pedir "Framework Preset", deixe "Other". Nao precisa de comando de build.
+3) Na Vercel, no projeto: Storage > Create Database > Upstash (Redis) > plano gratis > ligue ao projeto.
+   Isso cria sozinho as variaveis KV_REST_API_URL e KV_REST_API_TOKEN.
+4) Na Vercel: Settings > Environment Variables. Crie duas:
+   ZAPIER_HOOK_URL = o endereco do Webhook do passo 1
+   SEGREDO         = uma senha longa inventada por voce (ex.: 30 letras e numeros)
+   Use essa MESMA senha no Zap (campo "segredo" do aviso de volta).
+5) Na Vercel: Deployments > Redeploy (para as variaveis valerem).
+6) Abra o endereco do site, va em Caixa e toque em "Pesquisar local".
+
+LIMITES JA EMBUTIDOS
+- 6 pesquisas por hora por pessoa e 40 por dia no total.
+- O endereco do Zapier fica escondido no servidor.
+- Resultados ficam guardados 24 horas.
+
+FORA DO CLAUDE ESTES RECURSOS FICAM DESLIGADOS
+- leitura de foto de preco, banco comum, pesquisa na internet pelo app, Cata Promocao automatica.
