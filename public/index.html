@@ -12696,6 +12696,11 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
     if(window.claude&&!window.claude.__stub)return;
     var box=$('zp_box'),go=$('zp_go'),stx=$('zp_st'),R=$('zp_res'),tm=null,busy=false;
     box.style.display='block';
+    (function(){var tb=document.createElement('button');tb.type='button';tb.className='btn sm';tb.style.cssText='margin:0 0 8px;width:100%';tb.textContent='🧪 Carregar compra de teste (5 produtos)';
+      tb.onclick=function(){try{var T=[['Achocolatado Nescau 550g',12.95,2],['Neston 400g',13.99,1],['Leite em pó Molico 500g',28.99,1],['Arroz Camil tipo 1 5kg',20.97,1],['Óleo de soja Liza 900ml',7.37,3]];
+        S.items=S.items||[];var add=0;T.forEach(function(r){if(!S.items.some(function(x){return x&&x.n===r[0]})){S.items.push({n:r[0],p:r[1],q:r[2],e:'',k:'',src:'teste',pd:0,sq:''});add++}});
+        save();try{cxRender()}catch(e){}try{render()}catch(e){}stx.textContent=add?('✅ '+add+' produtos de teste colocados no cupom.'):'Os produtos de teste já estão no cupom.'}catch(e){stx.textContent='Não consegui carregar o teste.'}};
+      box.insertBefore(tb,box.firstChild)})();
     function st(t){stx.textContent=t}
     function nm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
     function mostrar(prod,res){R.innerHTML='';
