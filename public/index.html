@@ -12669,7 +12669,15 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
           return comparar(sm,a,c,hoje).then(function(){st('✅ Pronto. Conferi '+a.length+' ofertas.')})})})
       .catch(function(e){st((e&&e.message==='ns')?'A pesquisa dos encartes só funciona aberta dentro do Claude.':'Não consegui pesquisar agora. Tente de novo.')})
       .then(function(){busy=false;$('ct_go').disabled=false;render()})}
-    function lerBanco(){if(!(window.claude&&window.claude.use)||window.claude.__stub)return;
+    function lerBanco(){
+      if(window.claude&&window.claude.__stub){
+        fetch('/api/cata',{cache:'no-store'}).then(function(r){if(r.status===404){st('A lista da semana ainda não chegou. Ela é enviada toda sexta.');return null}if(!r.ok)throw new Error('http');return r.json()}).then(function(x){
+          if(!x)return;if(!Array.isArray(x.itens)||!x.itens.length){st('A lista da semana está vazia.');return}
+          var c=cs();if(c.dbT&&c.dbT===x.atualizadoEm&&c.list.some(function(y){return y.imp&&y.imp.indexOf('automática')>=0}))return;
+          var n=importar(x.itens,'lista semanal automática de '+String(x.atualizadoEm||'').slice(0,10).split('-').reverse().join('/'));
+          if(!n){st('A lista da semana já venceu. Aguarde a próxima sexta.');return}c.dbT=x.atualizadoEm;save();render();st('✅ Lista da semana atualizada sozinha: '+n+' ofertas válidas.')})
+        .catch(function(){st('Não consegui ler a lista da semana agora. Tente abrir a aba de novo.')});return}
+      if(!(window.claude&&window.claude.use))return;
       var tm=setTimeout(function(){if(!cs().list.some(function(x){return x.imp&&x.imp.indexOf('automática')>=0}))st('Ainda buscando a lista da semana… se não aparecer, feche e abra o app de novo.')},12000);
       window.claude.use('db').then(function(db){if(!db||typeof db.doc!=='function'){clearTimeout(tm);st('Lista automática indisponível agora (banco não respondeu). Toque em 📥 Colar lista da semana se tiver o texto.');return}
         return db.doc('cata/atual').get().then(function(snap){clearTimeout(tm);
