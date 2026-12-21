@@ -12703,24 +12703,35 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
       box.insertBefore(tb,box.firstChild)})();
     function st(t){stx.textContent=t}
     function nm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
-    function mostrar(prod,res){R.innerHTML='';
+    var OV=null;
+    function ovFechar(){if(OV)OV.style.display='none'}
+    function mostrar(prod,res,abrir){R.innerHTML='';
+      var bt=document.createElement('button');bt.type='button';bt.className='btn';bt.style.cssText='width:100%;margin:6px 0';bt.textContent='📋 Ver resultados da pesquisa';bt.onclick=function(){mostrar(prod,res,true)};R.appendChild(bt);
+      if(!abrir)return;
+      if(!OV){OV=document.createElement('div');OV.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:80;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(40px + env(safe-area-inset-bottom))';document.body.appendChild(OV)}
+      OV.innerHTML='';OV.style.display='block';OV.scrollTop=0;
+      var h=document.createElement('div');h.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:10px';
+      var f=document.createElement('button');f.type='button';f.className='btn sec sm';f.textContent='← Fechar';f.onclick=ovFechar;h.appendChild(f);
+      var tt=document.createElement('div');tt.style.cssText='font-weight:800;flex:1';tt.textContent='Preços nas outras lojas';h.appendChild(tt);OV.appendChild(h);
+      var cid=(typeof cidadeAtual==='function'?cidadeAtual():'');if(cid){var ci=document.createElement('div');ci.className='hint';ci.style.margin='0 0 8px';ci.textContent='Cidade da pesquisa: '+cid+'. Toque num produto para ver as lojas.';OV.appendChild(ci)}
       (prod||[]).forEach(function(p,i){var r=(res||[]).filter(function(x){return nm(x.produto)===nm(p.produto)})[0]||(res||[])[i]||{lojas:[]};
-        var d=document.createElement('div');d.className='card';d.style.margin='6px 0';
-        var t=document.createElement('div');t.style.fontWeight='800';t.textContent=p.produto;d.appendChild(t);
-        var pg=document.createElement('div');pg.className='hint';pg.style.margin='2px 0';pg.textContent='Você pagou: '+brl(p.paguei);d.appendChild(pg);
         var L=(r.lojas||[]).slice().sort(function(a,b){return a.preco-b.preco});
-        if(!L.length){var n=document.createElement('div');n.className='hint';n.textContent='Não encontrei preço em outras lojas da região.';d.appendChild(n)}
-        L.forEach(function(l){var row=document.createElement('div');row.style.cssText='font-size:14px;margin-top:4px';
-          var dif=l.preco-p.paguei,tx=l.loja+': '+brl(l.preco)+(l.data?' ('+l.data.split('-').reverse().join('/')+')':'')+' · '+(dif<-0.004?'R$ '+Math.abs(dif).toFixed(2).replace('.',',')+' mais barato':dif>0.004?'R$ '+dif.toFixed(2).replace('.',',')+' mais caro':'mesmo preço');
+        var d=document.createElement('div');d.className='card';d.style.margin='6px 0';
+        var hd=document.createElement('button');hd.type='button';hd.style.cssText='all:unset;display:block;width:100%;cursor:pointer';
+        var t=document.createElement('div');t.style.fontWeight='800';t.textContent=p.produto;hd.appendChild(t);
+        var sm=document.createElement('div');sm.className='hint';sm.style.margin='2px 0';
+        var best=L[0];sm.textContent='Você pagou '+brl(p.paguei)+' · '+(best?('melhor achado: '+brl(best.preco)+' ('+best.loja+')'+(best.preco<p.paguei-0.004?' — R$ '+(p.paguei-best.preco).toFixed(2).replace('.',',')+' mais barato':'')):'nenhum preço achado')+' · '+L.length+' loja(s) ▾';hd.appendChild(sm);d.appendChild(hd);
+        var body=document.createElement('div');body.style.display='none';
+        if(!L.length){var n=document.createElement('div');n.className='hint';n.textContent='Não encontrei preço em outras lojas da região.';body.appendChild(n)}
+        L.forEach(function(l){var row=document.createElement('div');row.style.cssText='font-size:14px;margin-top:6px';
+          var dif=l.preco-p.paguei,tx=l.loja+': '+brl(l.preco)+(l.data?' ('+l.data.split('-').reverse().join('/')+')':'')+' · '+(dif<-0.004?'R$ '+Math.abs(dif).toFixed(2).replace('.',',')+' mais barato':dif>0.004?'R$ '+dif.toFixed(2).replace('.',',')+' mais caro':'igual');
           row.textContent=tx+' ';row.style.color=dif<-0.004?'#1f7a3a':'';
-          if(/^https?:\/\//i.test(l.url||'')){var a=document.createElement('a');a.href=l.url;a.target='_blank';a.rel='noopener';a.textContent='ver';row.appendChild(a)}d.appendChild(row)});
-        R.appendChild(d)});
-      var up=document.createElement('button');up.type='button';up.className='btn sm';up.style.cssText='margin:10px 0;width:100%';up.textContent='⬆ Voltar ao topo';
-      up.onclick=function(){try{document.body.style.overflow='';document.documentElement.style.overflow=''}catch(e){}window.scrollTo(0,0);try{document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}};R.appendChild(up);
-      try{document.body.style.overflow='';document.documentElement.style.overflow='';var t=R.firstChild;if(t&&t.scrollIntoView)setTimeout(function(){t.scrollIntoView({block:'start',behavior:'smooth'})},150)}catch(e){}}
+          if(/^https?:\/\//i.test(l.url||'')){var a=document.createElement('a');a.href=l.url;a.target='_blank';a.rel='noopener';a.textContent='ver';row.appendChild(a)}body.appendChild(row)});
+        d.appendChild(body);hd.onclick=function(){body.style.display=body.style.display==='none'?'block':'none'};
+        OV.appendChild(d)})}
     function olhar(id,ini){clearTimeout(tm);
       fetch('/api/status?id='+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(x){
-        if(x&&x.status==='pronto'){busy=false;go.disabled=false;S.zp={id:id,prod:x.produtos,res:x.resultado};save();mostrar(x.produtos,x.resultado);st('✅ Pesquisa pronta.');return}
+        if(x&&x.status==='pronto'){busy=false;go.disabled=false;S.zp={id:id,prod:x.produtos,res:x.resultado};save();mostrar(x.produtos,x.resultado,true);st('✅ Pesquisa pronta.');return}
         if(Date.now()-ini>15*60*1000){busy=false;go.disabled=false;st('A pesquisa demorou demais. Toque de novo para tentar.');return}
         st('🔎 Pesquisando preços'+(cidadeAtual()?' em '+cidadeAtual():(S.cep?' perto do CEP '+S.cep:''))+'… pode levar alguns minutos. Pode deixar o app aberto.');tm=setTimeout(function(){olhar(id,ini)},8000)})
       .catch(function(){tm=setTimeout(function(){olhar(id,ini)},12000)})}
