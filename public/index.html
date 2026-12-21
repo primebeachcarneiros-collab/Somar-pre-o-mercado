@@ -12714,7 +12714,10 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
           var dif=l.preco-p.paguei,tx=l.loja+': '+brl(l.preco)+(l.data?' ('+l.data.split('-').reverse().join('/')+')':'')+' · '+(dif<-0.004?'R$ '+Math.abs(dif).toFixed(2).replace('.',',')+' mais barato':dif>0.004?'R$ '+dif.toFixed(2).replace('.',',')+' mais caro':'mesmo preço');
           row.textContent=tx+' ';row.style.color=dif<-0.004?'#1f7a3a':'';
           if(/^https?:\/\//i.test(l.url||'')){var a=document.createElement('a');a.href=l.url;a.target='_blank';a.rel='noopener';a.textContent='ver';row.appendChild(a)}d.appendChild(row)});
-        R.appendChild(d)})}
+        R.appendChild(d)});
+      var up=document.createElement('button');up.type='button';up.className='btn sm';up.style.cssText='margin:10px 0;width:100%';up.textContent='⬆ Voltar ao topo';
+      up.onclick=function(){try{document.body.style.overflow='';document.documentElement.style.overflow=''}catch(e){}window.scrollTo(0,0);try{document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}};R.appendChild(up);
+      try{document.body.style.overflow='';document.documentElement.style.overflow='';var t=R.firstChild;if(t&&t.scrollIntoView)setTimeout(function(){t.scrollIntoView({block:'start',behavior:'smooth'})},150)}catch(e){}}
     function olhar(id,ini){clearTimeout(tm);
       fetch('/api/status?id='+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(x){
         if(x&&x.status==='pronto'){busy=false;go.disabled=false;S.zp={id:id,prod:x.produtos,res:x.resultado};save();mostrar(x.produtos,x.resultado);st('✅ Pesquisa pronta.');return}
