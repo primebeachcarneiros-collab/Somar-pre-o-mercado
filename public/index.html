@@ -12704,7 +12704,7 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
         var t=document.createElement('div');t.style.fontWeight='800';t.textContent=p.produto;d.appendChild(t);
         var pg=document.createElement('div');pg.className='hint';pg.style.margin='2px 0';pg.textContent='Você pagou: '+brl(p.paguei);d.appendChild(pg);
         var L=(r.lojas||[]).slice().sort(function(a,b){return a.preco-b.preco});
-        if(!L.length){var n=document.createElement('div');n.className='hint';n.textContent='Não encontrei preço em outras lojas de Recife.';d.appendChild(n)}
+        if(!L.length){var n=document.createElement('div');n.className='hint';n.textContent='Não encontrei preço em outras lojas da região.';d.appendChild(n)}
         L.forEach(function(l){var row=document.createElement('div');row.style.cssText='font-size:14px;margin-top:4px';
           var dif=l.preco-p.paguei,tx=l.loja+': '+brl(l.preco)+(l.data?' ('+l.data.split('-').reverse().join('/')+')':'')+' · '+(dif<-0.004?'R$ '+Math.abs(dif).toFixed(2).replace('.',',')+' mais barato':dif>0.004?'R$ '+dif.toFixed(2).replace('.',',')+' mais caro':'mesmo preço');
           row.textContent=tx+' ';row.style.color=dif<-0.004?'#1f7a3a':'';
@@ -12714,12 +12714,12 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
       fetch('/api/status?id='+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(x){
         if(x&&x.status==='pronto'){busy=false;go.disabled=false;S.zp={id:id,prod:x.produtos,res:x.resultado};save();mostrar(x.produtos,x.resultado);st('✅ Pesquisa pronta.');return}
         if(Date.now()-ini>15*60*1000){busy=false;go.disabled=false;st('A pesquisa demorou demais. Toque de novo para tentar.');return}
-        st('🔎 Pesquisando preços em Recife… pode levar alguns minutos. Pode deixar o app aberto.');tm=setTimeout(function(){olhar(id,ini)},8000)})
+        st('🔎 Pesquisando preços'+(S.cep?' perto do CEP '+S.cep:(S.region?' em '+S.region:''))+'… pode levar alguns minutos. Pode deixar o app aberto.');tm=setTimeout(function(){olhar(id,ini)},8000)})
       .catch(function(){tm=setTimeout(function(){olhar(id,ini)},12000)})}
     go.onclick=function(){if(busy)return;
       var it=(S.items||[]).filter(function(x){return x&&x.n&&x.p>0});if(!it.length){st('O cupom está vazio. Leia alguns produtos primeiro.');return}
       busy=true;go.disabled=true;R.innerHTML='';st('Enviando pedido…');
-      fetch('/api/pedir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({produtos:it.slice(0,12).map(function(x){return {produto:x.n,paguei:x.p}})})})
+      fetch('/api/pedir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cep:S.cep||'',regiao:S.region||'',produtos:it.slice(0,12).map(function(x){return {produto:x.n,paguei:x.p}})})})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
         if(!o.ok||!o.j.id){busy=false;go.disabled=false;st(o.j&&o.j.erro==='limite_de_pesquisas'?'Muitas pesquisas por enquanto. Tente mais tarde.':'Não consegui enviar o pedido agora. Tente de novo.');return}
         S.zp={id:o.j.id,t:Date.now()};save();olhar(o.j.id,Date.now())})

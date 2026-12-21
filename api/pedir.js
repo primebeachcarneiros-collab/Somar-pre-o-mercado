@@ -15,10 +15,11 @@ module.exports = async (req, res) => {
     const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
     const hora = await kv.incr('lim:ip:' + ip, 3600), dia = await kv.incr('lim:dia:' + new Date().toISOString().slice(0, 10), 86400);
     if (hora > 6 || dia > 40) return res.status(429).json({ erro: 'limite_de_pesquisas' });
+    const cep = String((b && b.cep) || '').replace(/[^0-9-]/g, '').slice(0, 9), regiao = String((b && b.regiao) || '').slice(0, 80);
     const id = crypto.randomUUID();
     await kv.set('pq:' + id, { status: 'pendente', produtos, criado: Date.now() }, 86400);
     const retorno = 'https://' + req.headers.host + '/api/resultado';
-    const z = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, produtos, retorno, segredo }) });
+    const z = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, produtos, cep, regiao, retorno, segredo }) });
     if (!z.ok) return res.status(502).json({ erro: 'zapier_recusou', codigo: z.status });
     return res.status(200).json({ id });
   } catch (e) { return res.status(500).json({ erro: String(e && e.message || e) }); }
