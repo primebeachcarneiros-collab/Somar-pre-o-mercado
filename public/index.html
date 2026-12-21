@@ -12740,11 +12740,20 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
         if(Date.now()-ini>15*60*1000){busy=false;go.disabled=false;st('A pesquisa demorou demais. Toque de novo para tentar.');return}
         st('🔎 Pesquisando preços'+(cidadeAtual()?' em '+cidadeAtual():(S.cep?' perto do CEP '+S.cep:''))+'… pode levar alguns minutos. Pode deixar o app aberto.');tm=setTimeout(function(){olhar(id,ini)},8000)})
       .catch(function(){tm=setTimeout(function(){olhar(id,ini)},12000)})}
-    function cidadeAtual(){var c='';try{c=(typeof lcCityName==='function'?lcCityName():'')||''}catch(e){}return String(c||S.lcity||S.region||'').trim()}
+    function cidadeAtual(){return String(S.lcity||S.cepCity||S.region||'').trim()}
+    function resolverCidade(){return new Promise(function(ok){
+      if(S.lcity)return ok();
+      var d=String(S.cep||'').replace(/\D/g,'');if(d.length!==8){S.cepCity='';return ok()}
+      if(S.cepCityFor===d&&S.cepCity)return ok();
+      var fim=false,to=setTimeout(function(){if(!fim){fim=true;ok()}},5000);
+      fetch('https://viacep.com.br/ws/'+d+'/json/').then(function(r){return r.json()}).then(function(j){
+        if(fim)return;fim=true;clearTimeout(to);
+        if(j&&j.localidade&&!j.erro){S.cepCity=j.localidade+'-'+(j.uf||'');S.cepCityFor=d;save()}ok()})
+      .catch(function(){if(!fim){fim=true;clearTimeout(to);ok()}})})}
     go.onclick=function(){if(busy)return;
       var it=(S.items||[]).filter(function(x){return x&&x.n&&x.p>0});if(!it.length){st('O cupom está vazio. Leia alguns produtos primeiro.');return}
       busy=true;go.disabled=true;R.innerHTML='';st('Enviando pedido…');
-      fetch('/api/pedir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cidade:cidadeAtual(),cep:S.cep||'',regiao:S.region||'',produtos:it.slice(0,12).map(function(x){return {produto:x.n,paguei:x.p}})})})
+      resolverCidade().then(function(){st('Enviando pedido para '+(cidadeAtual()||'sua região')+'…');return fetch('/api/pedir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cidade:cidadeAtual(),cep:S.cep||'',regiao:S.region||'',produtos:it.slice(0,12).map(function(x){return {produto:x.n,paguei:x.p}})})})})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
         if(!o.ok||!o.j.id){busy=false;go.disabled=false;st(o.j&&o.j.erro==='limite_de_pesquisas'?'Muitas pesquisas por enquanto. Tente mais tarde.':'Não consegui enviar o pedido agora. Tente de novo.');return}
         S.zp={id:o.j.id,t:Date.now()};save();olhar(o.j.id,Date.now())})
