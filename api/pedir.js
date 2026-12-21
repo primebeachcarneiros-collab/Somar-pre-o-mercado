@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
     if (!produtos.length) return res.status(400).json({ erro: 'sem_produtos' });
     const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
     const hora = await kv.incr('lim:ip:' + ip, 3600), dia = await kv.incr('lim:dia:' + new Date().toISOString().slice(0, 10), 86400);
-    if (hora > 6 || dia > 40) return res.status(429).json({ erro: 'limite_de_pesquisas' });
+    if (hora > 20 || dia > 100) return res.status(429).json({ erro: 'limite_de_pesquisas' });
     const cep = String((b && b.cep) || '').replace(/[^0-9-]/g, '').slice(0, 9), regiao = String((b && b.regiao) || '').slice(0, 80);
     const cidade = String((b && b.cidade) || '').slice(0, 80);
     const id = crypto.randomUUID();
