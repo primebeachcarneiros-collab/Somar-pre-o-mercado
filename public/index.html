@@ -10523,8 +10523,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 </script>
 <script>
 (function(){
-  if(!window.claude)window.claude={__stub:1,use:function(){return Promise.resolve(null)}};
-  if(!window.claude)window.claude={__stub:1,use:function(){return Promise.resolve(null)}};
+  if(!window.claude){(function(){
+    function b64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result))};r.onerror=function(){rej(new Error('img'))};r.readAsDataURL(b)})}
+    var SAMPLE={limits:function(){return Promise.resolve({webSearch:true})},
+      json:function(prompt,o){o=o||{};
+        return Promise.all((o.images||[]).map(function(b){return(b&&b.size!==undefined)?b64(b):Promise.resolve(String(b||''))})).then(function(arr){
+          return fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:String(prompt||''),images:arr,webSearch:!!o.webSearch})})})
+        .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||!j||j.json===undefined)throw new Error((j&&j.erro)||('http'+r.status));return j.json})})}};
+    window.claude={__stub:1,__web:1,use:function(n){return Promise.resolve(n==='sample'?SAMPLE:null)}};})()}
   var KEY='mercado_v1', S={items:[],limit:0};
   var MODE='',SH={price:1,name:1,ean:1,st:1,chips:1,cmp:1,prev:1,cam:1,photo:1};
   var $=function(i){return document.getElementById(MODE&&SH[i]?MODE+i:i)};
@@ -12632,7 +12638,7 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
           return next()}
 
     function fromPrint(files){if(busy)return;var fl=Array.prototype.slice.call(files||[]).slice(0,6);if(!fl.length)return;var c=cs();c.city=($('ct_city').value||'').trim()||'Recife-PE';
-      if(!(window.claude&&window.claude.use)||window.claude.__stub){st('A leitura do print só funciona aberta dentro do Claude.');return}
+      if(!(window.claude&&window.claude.use)||(window.claude.__stub&&!window.claude.__web)){st('A leitura do print só funciona aberta dentro do Claude.');return}
       busy=true;$('ct_go').disabled=true;$('ct_pr').disabled=true;st('🔎 Lendo o print do encarte… (pode levar até 2 minutos)');var hoje=new Date().toLocaleDateString('pt-BR');
       window.claude.use('sample').then(function(sm){if(!sm)throw new Error('ns');
         return Promise.all(fl.map(imgBlob)).then(function(bs){
@@ -12648,7 +12654,7 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
       .catch(function(e){st((e&&e.message==='ns')?'A leitura do print só funciona aberta dentro do Claude.':'Não consegui ler o print agora. Tente de novo.')})
       .then(function(){busy=false;$('ct_go').disabled=false;$('ct_pr').disabled=false;render()})}
     function run(){if(busy)return;var c=cs();c.city=($('ct_city').value||'').trim()||'Recife-PE';save();
-      if(!(window.claude&&window.claude.use)||window.claude.__stub){st('A pesquisa dos encartes só funciona aberta dentro do Claude.');return}
+      if(!(window.claude&&window.claude.use)||(window.claude.__stub&&!window.claude.__web)){st('A pesquisa dos encartes só funciona aberta dentro do Claude.');return}
       busy=true;$('ct_go').disabled=true;st('🔎 Procurando os encartes da semana em '+c.city+'… (pode levar alguns minutos, deixe esta tela aberta)');
       var hoje=new Date().toLocaleDateString('pt-BR');
       window.claude.use('sample').then(function(sm){if(!sm)throw new Error('ns');
@@ -12678,7 +12684,7 @@ window.barDecodImg=decodImg;window.barDecodGray=decodGray;
       if(!n){st('Nenhum item válido: confira se tem produto, loja, preço e se a validade não venceu.');return}
       $('ct_ta').value='';$('ct_box').style.display='none';render();st('✅ '+n+(n===1?' oferta importada':' ofertas importadas')+'. As vencidas somem sozinhas.')};
     $('ct_cmp').onclick=function(){if(busy)return;var c=cs();
-      if(!(window.claude&&window.claude.use)||window.claude.__stub){st('A comparação só funciona aberta dentro do Claude.');return}
+      if(!(window.claude&&window.claude.use)||(window.claude.__stub&&!window.claude.__web)){st('A comparação só funciona aberta dentro do Claude.');return}
       var a=c.list.filter(function(x){return !x.cmp}).slice(0,9);if(!a.length)return;busy=true;$('ct_cmp').disabled=true;var hoje=new Date().toLocaleDateString('pt-BR');
       window.claude.use('sample').then(function(sm){if(!sm)throw new Error('ns');return comparar(sm,a,c,hoje).then(function(){st('✅ Comparei '+a.length+' ofertas. Toque de novo para comparar as próximas.')})})
       .catch(function(){st('Não consegui comparar agora. Tente de novo.')}).then(function(){busy=false;$('ct_cmp').disabled=false;render()})};
